@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Recitation</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+  :root {
+    --bg: #f7f4ee; --card: #fffefb; --well: #f3efe7; --line: #e6dfd2; --line-strong: #d6ccba;
+    --ink: #1f1c18; --body: #4b453d; --muted: #8b8274;
+    --accent: #c4573a; --accent-soft: #f8e4dc;
+    --today: #e07a5f; --ask: #5b7fdb; --quiz: #8e6bd8; --review: #3f9471; --sheet: #d9982f; --practice: #d0628c;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --shadow: 0 1px 2px rgba(60,45,20,.05), 0 6px 20px -12px rgba(60,45,20,.18);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); font: 16px/1.6 var(--sans); background-color: var(--bg);
+    background-image: radial-gradient(rgba(90,70,40,.10) 1px, transparent 1px); background-size: 22px 22px;
+    min-height: 100vh;
+  }
+  [hidden] { display: none !important; }
+  button { font-family: inherit; }
+  em.accent { font-style: italic; color: var(--accent); }
+
+  /* ---------- top bar ---------- */
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 18px 32px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+  .logo { width: 36px; height: 36px; border-radius: 11px; background: var(--ink); color: var(--bg); display: grid; place-items: center;
+          font: italic 600 20px var(--serif); transform: rotate(-4deg); }
+  .brand b { font: 600 20px var(--serif); letter-spacing: -.01em; }
+  .topbar .date { font: 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+
+  /* ---------- buttons & controls ---------- */
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--line-strong);
+         background: var(--card); color: var(--ink); font: 600 14px var(--sans); cursor: pointer; white-space: nowrap; text-decoration: none; }
+  .btn:hover { border-color: var(--ink); }
+  .btn.dark { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .btn.dark:hover { background: #000; }
+  .btn.small { padding: 6px 12px; font-size: 13px; }
+  .btn.ghost { background: none; border-color: transparent; color: var(--muted); }
+  .btn.ghost:hover { color: var(--ink); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .pills { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+  .pills button, .toggle { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card);
+         font: 600 13px var(--sans); color: var(--body); cursor: pointer; }
+  .pills button:hover, .toggle:hover { border-color: var(--line-strong); }
+  .pills button.on, .toggle.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+  input[type=text], input[type=date], textarea {
+    width: 100%; padding: 11px 14px; font: 15px var(--sans); color: var(--ink); background: var(--card);
+    border: 1px solid var(--line); border-radius: 14px; outline: none; }
+  input:focus, textarea:focus { border-color: var(--ink); }
+  textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
+  .status { font: 13px var(--mono); color: var(--muted); min-height: 1.4em; margin-top: 8px; }
+  .status.error { color: var(--accent); }
+  .muted { color: var(--muted); font-size: 14px; }
+  .label { font: 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 24px; margin-bottom: 18px; box-shadow: var(--shadow); }
+  .card h2 { font: 600 21px var(--serif); margin: 0 0 6px; }
+  .card p { color: var(--body); margin: 0 0 14px; }
+
+  /* ---------- home ---------- */
+  .home { max-width: 1080px; margin: 0 auto; padding: 30px 32px 100px; }
+  .hero { font: 500 clamp(40px, 6vw, 68px)/1.04 var(--serif); letter-spacing: -.02em; margin: 20px 0 10px; }
+  .hero-sub { color: var(--body); font-size: 18px; margin: 0 0 40px; max-width: 560px; }
+  .class-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+  .class-card { position: relative; display: flex; flex-direction: column; border-radius: 22px; background: var(--card); border: 1px solid var(--line);
+                box-shadow: var(--shadow); overflow: hidden; cursor: pointer; text-decoration: none; color: inherit; transition: transform .15s, box-shadow .15s; min-height: 250px; }
+  .class-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -16px rgba(60,45,20,.35); }
+  .cover { position: relative; height: 112px; overflow: hidden; }
+  .cover .lines { position: absolute; inset: 0; background-image: repeating-linear-gradient(180deg, transparent 0 21px, rgba(255,255,255,.55) 21px 22px); }
+  .cover .initial { position: absolute; right: 18px; bottom: -22px; font: italic 600 96px/1 var(--serif); color: rgba(255,255,255,.75); }
+  .cover .tab { position: absolute; left: 18px; top: 16px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.85); font: 600 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+  .class-card .body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .class-card h3 { font: 600 21px/1.2 var(--serif); margin: 0; }
+  .meter { height: 6px; border-radius: 3px; background: var(--well); overflow: hidden; margin-top: auto; }
+  .meter span { display: block; height: 100%; border-radius: 3px; }
+  .class-card .foot { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+  .due-dot { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink); }
+  .due-dot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .new-card { border: 2px dashed var(--line-strong); background: transparent; box-shadow: none; display: grid; place-items: center; text-align: center; padding: 24px; }
+  .new-card:hover { border-color: var(--ink); transform: none; box-shadow: none; }
+  .new-card .plus { width: 48px; height: 48px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: 26px; margin: 0 auto 10px; }
+  .new-card form { width: 100%; }
+
+  /* ---------- class page ---------- */
+  .class-page { max-width: 1280px; margin: 0 auto; padding: 8px 32px 100px; }
+  .class-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 6px 0 26px; }
+  .crumb { font-size: 14px; color: var(--muted); text-decoration: none; display: inline-flex; gap: 6px; align-items: center; }
+  .crumb:hover { color: var(--ink); }
+  .switcher { position: relative; }
+  .class-title { display: inline-flex; align-items: center; gap: 12px; background: none; border: none; padding: 0; cursor: pointer; color: var(--ink);
+                 font: 500 clamp(32px, 4.5vw, 48px)/1.1 var(--serif); letter-spacing: -.02em; text-align: left; }
+  .class-title .chev { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line-strong); display: grid; place-items: center; flex-shrink: 0; }
+  .class-title .chev svg { width: 14px; height: 14px; }
+  .menu { position: absolute; top: calc(100% + 8px); left: 0; z-index: 20; min-width: 260px; background: var(--card); border: 1px solid var(--line);
+          border-radius: 16px; box-shadow: 0 18px 40px -18px rgba(40,30,10,.4); padding: 6px; }
+  .menu button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: none; background: none; border-radius: 10px;
+                 font: 15px var(--sans); color: var(--ink); cursor: pointer; text-align: left; }
+  .menu button:hover { background: var(--well); }
+  .menu .swatch { width: 12px; height: 12px; border-radius: 4px; flex-shrink: 0; }
+  .menu .sep { height: 1px; background: var(--line); margin: 6px 4px; }
+  .menu .check { margin-left: auto; font-size: 13px; }
+  .exam-chip { position: relative; }
+  .exam-pop { right: 0; left: auto; padding: 14px; min-width: 280px; }
+  .exam-pop .row { margin-top: 10px; }
+
+  .class-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 26px; align-items: start; }
+  .materials { position: sticky; top: 16px; }
+  .materials .card { padding: 20px; }
+  .materials h2 { display: flex; justify-content: space-between; align-items: baseline; }
+  .materials .pills { flex-wrap: nowrap; gap: 4px; margin-top: 6px; }
+  .materials .pills button { padding: 6px 12px; }
+  .pick-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .drop { display: block; border: 1.5px dashed var(--line-strong); border-radius: 16px; padding: 20px 14px; text-align: center; color: var(--muted);
+          cursor: pointer; transition: .15s; font-size: 14px; margin-top: 12px; }
+  .drop b { display: block; color: var(--ink); font-size: 15px; margin-bottom: 2px; }
+  .drop:hover, .drop.over { border-color: var(--ink); background: var(--well); }
+  .group { margin-top: 18px; }
+  .doc { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .group .doc:first-of-type { border-top: none; }
+  .doc-icon { width: 30px; height: 36px; border-radius: 6px; flex-shrink: 0; position: relative; }
+  .doc-icon::after { content: ""; position: absolute; left: 7px; right: 7px; top: 10px; height: 14px;
+                     background: repeating-linear-gradient(180deg, rgba(255,255,255,.85) 0 2px, transparent 2px 5px); }
+  .doc .main { flex: 1; min-width: 0; }
+  .doc .name { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .doc .sub { font-size: 12px; color: var(--muted); }
+  .x { border: none; background: none; color: var(--muted); cursor: pointer; font-size: 18px; padding: 0 4px; border-radius: 6px; }
+  .x:hover { color: var(--accent); }
+  .danger { margin-top: 6px; background: none; border: none; color: var(--muted); font-size: 13px; cursor: pointer; padding: 4px 0; }
+  .danger:hover { color: var(--accent); }
+
+  /* overview */
+  .today-banner { display: flex; gap: 20px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+                  background: var(--ink); color: #fff; border-radius: 24px; padding: 26px 28px; margin-bottom: 26px; position: relative; overflow: hidden; }
+  .today-banner::after { content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%;
+                         background: radial-gradient(circle, rgba(224,122,95,.55), transparent 70%); }
+  .today-banner h2 { font: 500 28px/1.2 var(--serif); margin: 4px 0 6px; }
+  .today-banner .label { color: rgba(255,255,255,.6); }
+  .today-banner p { margin: 0; color: rgba(255,255,255,.75); }
+  .today-banner .btn { background: #fff; color: var(--ink); border-color: #fff; position: relative; z-index: 1; }
+  .section-title { font: 600 24px var(--serif); margin: 0 0 14px; }
+  .tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+  .tile { position: relative; overflow: hidden; border: none; border-radius: 22px; padding: 22px; min-height: 150px; text-align: left; color: #fff;
+          cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; transition: transform .15s, box-shadow .15s; }
+  .tile:hover { transform: translateY(-3px) rotate(-.3deg); box-shadow: 0 16px 30px -16px rgba(40,30,10,.45); }
+  .tile::before { content: ""; position: absolute; right: -40px; bottom: -60px; width: 170px; height: 170px; border-radius: 50%; background: rgba(255,255,255,.14); }
+  .tile::after { content: ""; position: absolute; right: 40px; bottom: -90px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,.08); }
+  .tile .sticker { width: 50px; height: 50px; border-radius: 14px; background: #fff; display: grid; place-items: center; transform: rotate(-6deg);
+                   box-shadow: 0 6px 14px -6px rgba(0,0,0,.35); position: relative; z-index: 1; }
+  .tile .sticker svg { width: 26px; height: 26px; }
+  .tile:nth-child(even) .sticker { transform: rotate(5deg); }
+  .tile b { display: block; font: 600 22px/1.2 var(--serif); margin-top: 22px; position: relative; z-index: 1; }
+  .tile small { font-size: 14px; opacity: .88; position: relative; z-index: 1; }
+  .tile .badge { position: absolute; right: 16px; top: 16px; background: rgba(255,255,255,.92); color: var(--ink); font: 600 12px var(--mono);
+                 padding: 3px 9px; border-radius: 999px; z-index: 1; }
+
+  /* tool strip */
+  .strip { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .strip button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line);
+                  background: var(--card); font: 600 13px var(--sans); color: var(--body); cursor: pointer; }
+  .strip button .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .strip button.on { color: #fff; border-color: transparent; }
+  .strip button.on .dot { background: #fff !important; }
+  .tool-head { display: flex; align-items: center; gap: 14px; margin: 2px 0 18px; }
+  .tool-head .sticker { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; transform: rotate(-6deg); }
+  .tool-head .sticker svg { width: 24px; height: 24px; color: #fff; }
+  .tool-head h1 { font: 500 36px/1.1 var(--serif); margin: 0; letter-spacing: -.01em; }
+
+  /* ask hero */
+  .ask-hero { border-radius: 24px; padding: 30px; margin-bottom: 18px; background: #e7ecfb; border: 1px solid #d3dcf6; position: relative; overflow: hidden; }
+  .ask-hero::after { content: "?"; position: absolute; right: 26px; top: -30px; font: italic 600 200px/1 var(--serif); color: rgba(91,127,219,.12); }
+  .ask-hero h2 { font: 500 30px/1.2 var(--serif); margin: 0 0 18px; position: relative; z-index: 1; }
+  .askbar { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 999px; padding: 7px 7px 7px 20px;
+            border: 1px solid #cbd5f3; box-shadow: 0 10px 24px -16px rgba(40,60,140,.5); position: relative; z-index: 1; }
+  .askbar svg { width: 20px; height: 20px; color: var(--muted); flex-shrink: 0; }
+  .askbar input { border: none; padding: 10px 4px; font-size: 17px; background: none; }
+  .askbar input:focus { border: none; }
+  .ask-hero .row { margin-top: 16px; position: relative; z-index: 1; }
+  .suggest { padding: 7px 14px; border-radius: 999px; border: 1px dashed #aebbe8; background: rgba(255,255,255,.6); font-size: 13px; color: #33487f; cursor: pointer; }
+  .suggest:hover { background: #fff; }
+
+  /* lists, rich text, sources */
+  .item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .item:first-child { border-top: none; }
+  .item .main { flex: 1; min-width: 0; }
+  .item .name { font-weight: 600; }
+  .item .sub { font-size: 13px; color: var(--muted); }
+  .tick { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--line-strong); display: grid; place-items: center; flex-shrink: 0; font-size: 13px; }
+  .tick.done { background: var(--review); border-color: var(--review); color: #fff; }
+  .bar { width: 120px; height: 7px; border-radius: 4px; background: var(--well); overflow: hidden; flex-shrink: 0; }
+  .bar span { display: block; height: 100%; background: var(--review); border-radius: 4px; }
+  .bar span.low { background: var(--accent); } .bar span.mid { background: var(--sheet); }
+  .pct { font: 13px var(--mono); width: 42px; text-align: right; color: var(--muted); }
+  .big { font: 500 60px/1 var(--serif); }
+  .stats { display: flex; gap: 22px; flex-wrap: wrap; margin: 10px 0 14px; color: var(--body); }
+  .stats b { font: 600 18px var(--mono); color: var(--ink); }
+  .tag { display: inline-block; padding: 2px 9px; border-radius: 999px; font: 600 11px var(--mono); letter-spacing: .05em; text-transform: uppercase; }
+  .plan { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .plan td { padding: 10px 8px; border-top: 1px solid var(--line); vertical-align: top; }
+  .plan tr:first-child td { border-top: none; }
+  .plan tr.today td { background: var(--accent-soft); }
+  .plan tr.today td:first-child { border-radius: 10px 0 0 10px; } .plan tr.today td:last-child { border-radius: 0 10px 10px 0; }
+  .plan .d { font: 13px var(--mono); white-space: nowrap; color: var(--body); }
+  .plan .r { font: 13px var(--mono); color: var(--muted); white-space: nowrap; text-align: right; }
+
+  .rich { line-height: 1.7; }
+  .rich p { margin: 0 0 12px; color: var(--ink); }
+  .rich h3 { font: 600 18px var(--serif); margin: 18px 0 6px; color: var(--accent); }
+  .rich ul { margin: 0 0 12px; padding-left: 20px; } .rich li { margin: 3px 0; }
+  .rich code { font: 13px var(--mono); background: var(--well); padding: 1px 5px; border-radius: 5px; }
+  .cite { display: inline-block; min-width: 20px; padding: 0 6px; margin: 0 1px; border-radius: 6px; background: var(--accent-soft);
+          color: var(--accent); font: 600 11px var(--mono); text-align: center; cursor: pointer; vertical-align: 1px; }
+  .source { padding: 12px 14px; margin-bottom: 8px; border-radius: 12px; background: var(--well); border: 1px solid var(--line);
+            border-left: 3px solid var(--line-strong); font-size: 14px; color: var(--body); transition: border-color .2s; }
+  .source.hl { border-left-color: var(--accent); }
+  .source b { display: block; font: 12px var(--mono); color: var(--muted); margin-bottom: 3px; }
+  details summary { cursor: pointer; font: 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 16px 0 8px; }
+  .example { background: var(--well); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; }
+  .example .solution { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line-strong); }
+
+  /* quiz */
+  .choice-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 6px 0 16px; }
+  .choice { text-align: left; padding: 16px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--card); cursor: pointer; color: var(--ink); }
+  .choice b { display: block; font-size: 15px; margin-bottom: 2px; }
+  .choice span { font-size: 13px; color: var(--muted); }
+  .choice.on { border-color: var(--quiz); background: #f2ecfc; }
+  .options { display: grid; gap: 8px; margin: 16px 0; }
+  .option { text-align: left; padding: 13px 16px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); font: 15px var(--sans); color: var(--ink); cursor: pointer; }
+  .option:hover:not(:disabled) { border-color: var(--quiz); }
+  .option.right { background: #e3f2ea; border-color: var(--review); }
+  .option.wrong { background: var(--accent-soft); border-color: var(--accent); }
+  .option:disabled { cursor: default; }
+  .progress { height: 5px; background: var(--well); border-radius: 3px; overflow: hidden; margin: 10px 0 18px; }
+  .progress span { display: block; height: 100%; background: var(--quiz); transition: width .3s; }
+
+  @media print {
+    .topbar, .materials, .strip, .tool-head, .no-print, .class-head { display: none !important; }
+    body { background: #fff; } .class-layout { display: block; } .class-page { padding: 0; } .card { border: none; box-shadow: none; padding: 0; }
+  }
+  @media (max-width: 900px) {
+    .class-layout { grid-template-columns: 1fr; }
+    .materials { position: static; order: 2; }
+    .topbar, .home, .class-page { padding-left: 16px; padding-right: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="#/"><span class="logo">R</span><b>My Recitation</b></a>
+  <span class="date" id="dateLabel"></span>
+</header>
+
+<!-- =============================== HOME =============================== -->
+<main class="home" id="page-home" hidden>
+  <h1 class="hero">What are we <em class="accent">studying</em> today?</h1>
+  <p class="hero-sub">Pick a class to pick up where you left off, or start a new one for your next exam.</p>
+  <div class="class-grid" id="classGrid"></div>
+</main>
+
+<!-- =============================== CLASS =============================== -->
+<main class="class-page" id="page-class" hidden>
+  <div class="class-head">
+    <div>
+      <a class="crumb" href="#/">← All classes</a>
+      <div class="switcher">
+        <button class="class-title" id="classTitle"><span id="className"></span>
+          <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
+        <div class="menu" id="classMenu" hidden></div>
+      </div>
+    </div>
+    <div class="exam-chip">
+      <button class="btn" id="examBtn"></button>
+      <div class="menu exam-pop" id="examPop" hidden>
+        <div class="label">Exam date</div>
+        <input type="date" id="examInput" style="margin-top:8px">
+        <div class="row"><button class="btn small dark" id="examSave">Save</button><button class="btn small" id="examClear">Remove</button></div>
+        <div class="status" id="examStatus"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="class-layout">
+    <!-- ---------- materials panel ---------- -->
+    <aside class="materials">
+      <div class="card">
+        <h2>Materials <span class="muted" id="docCount"></span></h2>
+        <div class="pills" id="kindPills">
+          <button data-v="lecture" class="on">Lecture</button><button data-v="textbook">Textbook</button><button data-v="notes">Notes</button>
+        </div>
+        <label class="drop" id="drop"><b>Upload files</b><span id="kindHelp">Drop PDFs or click. Lectures become concepts to study.</span>
+          <input type="file" id="file" accept=".pdf,.txt,.md" multiple hidden></label>
+        <div class="status" id="uploadStatus"></div>
+        <div id="docGroups"></div>
+        <button class="danger" id="deleteClass">Delete this class</button>
+      </div>
+    </aside>
+
+    <!-- ---------- workspace ---------- -->
+    <section>
+      <div class="strip" id="strip" hidden></div>
+
+      <!-- overview -->
+      <div id="tool-overview" class="tool">
+        <div class="today-banner">
+          <div><div class="label">Today</div><h2 id="bannerTitle"></h2><p id="bannerSub"></p></div>
+          <button class="btn" id="bannerBtn"></button>
+        </div>
+        <h2 class="section-title">Study tools</h2>
+        <div class="tools" id="tiles"></div>
+      </div>
+
+      <!-- today -->
+      <div id="tool-today" class="tool" hidden>
+        <div class="tool-head"></div>
+        <div class="card" id="todayEmpty" hidden><h2>Upload a lecture to begin</h2>
+          <p>Add lecture notes in Materials. Each lecture is broken into concepts, then planned into short daily sessions.</p></div>
+        <div class="card" id="sessionCard">
+          <div class="label">Today's session</div>
+          <div class="row" style="align-items:baseline;gap:12px;margin-top:6px"><span class="big" id="sessionTotal">0</span><span class="muted" style="font-size:17px">things to do</span></div>
+          <div class="stats" id="sessionStats"></div>
+          <div id="newList"></div>
+          <div class="row" style="margin-top:14px" id="reviewRow"></div>
+        </div>
+        <div class="card" id="lessonCard" hidden></div>
+        <div class="card" id="planCard" hidden>
+          <h2>Your study plan</h2>
+          <p class="muted">New concepts are spread over the days before your exam, with the last days kept for review. Skip a day and it reshuffles.</p>
+          <table class="plan" id="planTable"></table>
+        </div>
+        <div class="card" id="noExamCard" hidden>
+          <h2>Have an exam coming up?</h2>
+          <p>Add the date and you'll get a day-by-day plan that finishes in time, with the last days saved for review.</p>
+          <button class="btn dark" id="noExamBtn">Add exam date</button>
+        </div>
+      </div>
+
+      <!-- ask -->
+      <div id="tool-ask" class="tool" hidden>
+        <div class="ask-hero">
+          <h2>Ask anything about <em class="accent" style="color:var(--ask)" id="askClass"></em></h2>
+          <form class="askbar" id="askForm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="text" id="question" placeholder="e.g. When are two events independent?" autocomplete="off">
+            <button class="btn dark" id="askBtn">Ask</button>
+          </form>
+          <div class="row"><span class="label">Search in</span>
+            <div class="pills" id="askScope"><button data-v="" class="on">Everything</button><button data-v="lecture,notes">Lectures & notes</button><button data-v="textbook">Textbook</button></div>
+          </div>
+          <div class="row" id="suggestions"></div>
+          <div class="status" id="askStatus"></div>
+        </div>
+        <div class="card" id="answerCard" hidden>
+          <div class="label">Answer</div>
+          <div class="rich" id="answer" style="margin-top:8px"></div>
+          <button class="btn small no-print" id="askSimilar">Find similar practice problems</button>
+          <details open><summary>From your materials</summary><div id="answerSources"></div></details>
+        </div>
+      </div>
+
+      <!-- quiz -->
+      <div id="tool-quiz" class="tool" hidden>
+        <div class="tool-head"></div>
+        <div class="card" id="quizSetup">
+          <div class="label">What should it cover?</div>
+          <div class="choice-cards" id="quizMode">
+            <button class="choice on" data-v="due"><b>About to forget</b><span>Concepts whose recall has dropped most</span></button>
+            <button class="choice" data-v="docs"><b>Chosen lectures</b><span>Pick exactly what to practice</span></button>
+            <button class="choice" data-v="class"><b>Whole class</b><span>A mix, weakest first</span></button>
+          </div>
+          <div class="pick-list" id="quizDocs" hidden style="margin-bottom:16px"></div>
+          <div class="row"><span class="label">Questions</span>
+            <div class="pills" id="quizN"><button data-v="3">3</button><button data-v="5" class="on">5</button><button data-v="10">10</button></div>
+            <button class="btn dark" id="quizStart" style="margin-left:auto">Start quiz</button></div>
+          <div class="status" id="quizStatus"></div>
+        </div>
+        <div class="card" id="quizCard" hidden></div>
+      </div>
+
+      <!-- review -->
+      <div id="tool-review" class="tool" hidden>
+        <div class="tool-head"></div>
+        <div class="card" style="background:#e3f2ea;border-color:#cbe5d7">
+          <div class="stats" id="reviewStats" style="margin-top:0"></div>
+          <p id="reviewHelp"></p>
+          <button class="btn dark" id="reviewQuizBtn">Quiz me on what's due</button>
+        </div>
+        <div class="card"><div id="reviewList"></div></div>
+      </div>
+
+      <!-- cheat sheet -->
+      <div id="tool-sheet" class="tool" hidden>
+        <div class="tool-head"></div>
+        <div class="card no-print">
+          <div class="label">Build it from</div>
+          <div class="pills" id="sheetMode" style="margin:8px 0 12px"><button data-v="class" class="on">The whole class</button><button data-v="docs">Chosen materials</button></div>
+          <div class="pick-list" id="sheetDocs" hidden style="margin-bottom:14px"></div>
+          <div class="label" style="margin-bottom:8px">Focus on these topics (optional)</div>
+          <textarea id="sheetTopics" placeholder="e.g. Bayes' rule, independence, expected value"></textarea>
+          <div class="row" style="margin-top:14px"><button class="btn dark" id="sheetBtn">Make cheat sheet</button></div>
+          <div class="status" id="sheetStatus"></div>
+        </div>
+        <div class="card" id="sheetCard" hidden>
+          <div class="row no-print" style="justify-content:flex-end"><button class="btn small" onclick="window.print()">Print</button></div>
+          <div class="rich" id="sheetBody"></div>
+          <details class="no-print"><summary>Sources</summary><div id="sheetSources"></div></details>
+        </div>
+      </div>
+
+      <!-- similar problems -->
+      <div id="tool-practice" class="tool" hidden>
+        <div class="tool-head"></div>
+        <div class="card">
+          <p>Paste a homework question, an example from class, or just a topic.</p>
+          <textarea id="practiceText" placeholder="e.g. Find the probability that a card is a king given that it is a face card."></textarea>
+          <div class="row" style="margin-top:12px"><span class="label">Look in</span>
+            <button class="toggle on" data-kind="textbook">Textbook</button><button class="toggle on" data-kind="lecture">Lectures</button>
+            <button class="toggle on" data-kind="notes">Other notes</button>
+            <button class="toggle on" id="practiceOnly" style="margin-left:auto">Practice problems only</button></div>
+          <div class="row" style="margin-top:14px"><button class="btn dark" id="practiceBtn">Find similar problems</button></div>
+          <div class="status" id="practiceStatus"></div>
+        </div>
+        <div class="card" id="practiceCard" hidden><div id="practiceList"></div></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+// =====================================================================
+// helpers
+// =====================================================================
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct = (x) => `${Math.round(x * 100)}%`;
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const fmtDay = (iso, opts = { weekday: "short", month: "short", day: "numeric" }) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", opts);
+$("dateLabel").textContent = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+
+async function api(path, options = {}) {
+  if (options.json !== undefined) options = { ...options, method: options.method || "POST",
+    headers: { "Content-Type": "application/json" }, body: JSON.stringify(options.json) };
+  const res = await fetch(path, options);
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(typeof body.detail === "string" ? body.detail : `Request failed (${res.status})`);
+  return body;
+}
+function setStatus(id, text, error = false) { $(id).textContent = text; $(id).className = "status" + (error ? " error" : ""); }
+function renderMath(el) {
+  if (window.renderMathInElement) renderMathInElement(el, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError: false });
+}
+// Tiny Markdown: headings, bullets, **bold**, `code`, paragraphs and [n] citation chips.
+function md(text) {
+  const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>")
+                              .replace(/\[(\d+)\]/g, '<span class="cite" data-n="$1">$1</span>');
+  let html = "", list = false, para = [];
+  const flush = () => { if (para.length) { html += `<p>${inline(para.join(" "))}</p>`; para = []; } };
+  const close = () => { if (list) { html += "</ul>"; list = false; } };
+  for (const raw of String(text || "").split("\n")) {
+    const line = raw.trim(); let m;
+    if (!line) { flush(); close(); }
+    else if ((m = line.match(/^#{1,6}\s+(.*)/))) { flush(); close(); html += `<h3>${inline(m[1])}</h3>`; }
+    else if ((m = line.match(/^[-*•]\s+(.*)/))) { flush(); if (!list) { html += "<ul>"; list = true; } html += `<li>${inline(m[1])}</li>`; }
+    else { close(); para.push(line); }
+  }
+  flush(); close();
+  return html;
+}
+const sourcesHtml = (sources) => sources.map((s) => `<div class="source" data-n="${s.n}"><b>[${s.n}] ${esc(s.doc)}${s.page ? ` · page ${s.page}` : ""}</b>${esc(s.text)}</div>`).join("");
+const inlineMd = (s) => md(s).replace(/^<p>|<\/p>$/g, "");
+
+// Clicking a [n] chip highlights that source in the same card.
+document.addEventListener("click", (e) => {
+  const chip = e.target.closest(".cite"); if (!chip) return;
+  const card = chip.closest(".card");
+  const src = card && card.querySelector(`.source[data-n="${chip.dataset.n}"]`); if (!src) return;
+  const d = src.closest("details"); if (d) d.open = true;
+  card.querySelectorAll(".source").forEach((s) => s.classList.remove("hl"));
+  src.classList.add("hl"); src.scrollIntoView({ behavior: "smooth", block: "center" });
+});
+
+// Single-choice pill groups (and the quiz's choice cards).
+function single(id, onChange = () => {}) {
+  $(id).addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b || !$(id).contains(b)) return;
+    $(id).querySelectorAll(":scope > button").forEach((x) => x.classList.toggle("on", x === b));
+    onChange(b.dataset.v);
+  });
+}
+const pick = (id) => $(id).querySelector(":scope > button.on").dataset.v;
+// Multi-choice toggles.
+document.addEventListener("click", (e) => { const t = e.target.closest(".toggle"); if (t) t.classList.toggle("on"); });
+const toggledIds = (id) => [...$(id).querySelectorAll(".toggle.on")].map((b) => Number(b.dataset.id));
+
+// Close menus when clicking elsewhere.
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".switcher")) $("classMenu").hidden = true;
+  if (!e.target.closest(".exam-chip") && !e.target.closest("#noExamBtn")) $("examPop").hidden = true;
+});
+
+// =====================================================================
+// colors and tools
+// =====================================================================
+const PALETTE = ["#e07a5f", "#5b7fdb", "#8e6bd8", "#3f9471", "#d9982f", "#d0628c"];
+const colorOf = (id) => PALETTE[(id - 1) % PALETTE.length];
+const ICON = {
+  today: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  ask: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.8.9c0 1.6-2.3 2.1-2.3 3.4M12 16.5h.01"/>',
+  quiz: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3h6v3H9zM8.5 11l1.5 1.5 3-3M8.5 16.5h7"/>',
+  review: '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',
+  sheet: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+  practice: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8.5 11h5M11 8.5v5"/>',
+};
+const icon = (name, color) => `<svg viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[name]}</svg>`;
+const TOOLS = [
+  { id: "today", name: "Today's session", short: "Today", sub: "Learn new concepts, then review", color: "var(--today)", hex: "#e07a5f" },
+  { id: "ask", name: "Ask", short: "Ask", sub: "Answers cited from your materials", color: "var(--ask)", hex: "#5b7fdb" },
+  { id: "quiz", name: "Quiz me", short: "Quiz", sub: "Practice what you're about to forget", color: "var(--quiz)", hex: "#8e6bd8" },
+  { id: "review", name: "What to review", short: "Review", sub: "See what's fading, and when", color: "var(--review)", hex: "#3f9471" },
+  { id: "sheet", name: "Cheat sheet", short: "Cheat sheet", sub: "One page from any materials", color: "var(--sheet)", hex: "#d9982f" },
+  { id: "practice", name: "Similar problems", short: "Similar problems", sub: "Find problems like this one", color: "var(--practice)", hex: "#d0628c" },
+];
+const toolById = Object.fromEntries(TOOLS.map((t) => [t.id, t]));
+
+// =====================================================================
+// routing:  #/   #/class/3   #/class/3/quiz
+// =====================================================================
+let classes = [], cls = null, docs = [], tool = null, quiz = null;
+
+async function route() {
+  const [page, id, t] = location.hash.replace(/^#\/?/, "").split("/");
+  if (page === "class" && id) await openClass(Number(id), t || null);
+  else await openHome();
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+const go = (hash) => { if (location.hash === hash) route(); else location.hash = hash; };
+
+// =====================================================================
+// HOME
+// =====================================================================
+async function openHome() {
+  $("page-home").hidden = false; $("page-class").hidden = true; document.title = "My Recitation";
+  classes = await api("/api/classes");
+  $("classGrid").innerHTML = classes.map((c) => {
+    const color = colorOf(c.id);
+    const progress = c.concepts ? c.studied / c.concepts : 0;
+    const exam = c.days_to_exam != null ? `Exam in ${plural(c.days_to_exam, "day")}` : "No exam set";
+    return `<a class="class-card" href="#/class/${c.id}">
+      <div class="cover" style="background:${color}"><div class="lines"></div><span class="tab">${esc(exam)}</span>
+        <span class="initial">${esc(c.name.trim()[0] || "?")}</span></div>
+      <div class="body"><h3>${esc(c.name)}</h3>
+        <div class="foot"><span>${plural(c.documents, "file")} · ${plural(c.concepts, "concept")}</span>${c.due ? `<span class="due-dot">${c.due} due</span>` : ""}</div>
+        <div class="meter"><span style="width:${progress * 100}%;background:${color}"></span></div>
+        <div class="foot"><span>${c.concepts ? `${pct(progress)} studied` : "Add materials to start"}</span></div></div></a>`;
+  }).join("") + `<div class="class-card new-card" id="newCard">
+      <div id="newIdle"><div class="plus">+</div><b style="font:600 19px var(--serif)">New class</b><div class="muted">One per course or exam</div></div>
+      <form id="newForm" hidden><div class="label" style="margin-bottom:8px">Class name</div>
+        <input type="text" id="newName" placeholder="e.g. Differential Equations">
+        <div class="row" style="justify-content:center;margin-top:10px"><button class="btn dark small">Create</button><button type="button" class="btn small" id="newCancel">Cancel</button></div>
+        <div class="status" id="newStatus"></div></form></div>`;
+  $("newCard").onclick = (e) => { if (e.target.closest("form")) return; $("newIdle").hidden = true; $("newForm").hidden = false; $("newName").focus(); };
+  $("newCancel").onclick = (e) => { e.stopPropagation(); $("newIdle").hidden = false; $("newForm").hidden = true; };
+  $("newForm").onsubmit = async (e) => {
+    e.preventDefault();
+    try { const c = await api("/api/classes", { json: { name: $("newName").value } }); go(`#/class/${c.id}`); }
+    catch (err) { setStatus("newStatus", err.message, true); }
+  };
+}
+
+// =====================================================================
+// CLASS PAGE
+// =====================================================================
+async function openClass(id, toolId) {
+  $("page-home").hidden = true; $("page-class").hidden = false;
+  if (!cls || cls.id !== id) {
+    ["lessonCard", "answerCard", "quizCard", "sheetCard", "practiceCard"].forEach((x) => ($(x).hidden = true));
+    quiz = null;
+    setStatus("uploadStatus", ""); setStatus("askStatus", ""); $("question").value = "";
+    $("kindPills").querySelector('[data-v="lecture"]').click();
+  }
+  classes = await api("/api/classes");
+  cls = classes.find((c) => c.id === id);
+  if (!cls) return go("#/");
+  document.title = `${cls.name} · My Recitation`;
+  renderHeader();
+  await loadDocs();
+  showTool(toolId && toolById[toolId] ? toolId : null);
+}
+
+async function refreshClass() {
+  classes = await api("/api/classes");
+  cls = classes.find((c) => c.id === cls.id) || cls;
+  renderHeader(); renderOverview();
+}
+
+function renderHeader() {
+  $("className").textContent = cls.name;
+  $("askClass").textContent = cls.name;
+  $("examBtn").innerHTML = cls.days_to_exam != null
+    ? `<span style="width:8px;height:8px;border-radius:50%;background:var(--accent)"></span>Exam in ${plural(cls.days_to_exam, "day")} · ${fmtDay(cls.exam_date, { month: "short", day: "numeric" })}`
+    : "+ Add exam date";
+  $("examInput").value = cls.exam_date || "";
+  $("examClear").hidden = !cls.exam_date;
+  $("classMenu").innerHTML = classes.map((c) => `<button data-id="${c.id}"><span class="swatch" style="background:${colorOf(c.id)}"></span>${esc(c.name)}
+      ${c.id === cls.id ? '<span class="check">✓</span>' : ""}</button>`).join("") +
+    `<div class="sep"></div><button data-home="1">All classes</button><button data-new="1">+ New class</button>`;
+}
+
+$("classTitle").onclick = () => ($("classMenu").hidden = !$("classMenu").hidden);
+$("classMenu").onclick = (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  $("classMenu").hidden = true;
+  if (b.dataset.id) go(`#/class/${b.dataset.id}${tool ? "/" + tool : ""}`);
+  else if (b.dataset.home) go("#/");
+  else if (b.dataset.new) { go("#/"); setTimeout(() => $("newCard") && $("newCard").click(), 150); }
+};
+
+// exam date
+const toggleExam = () => { $("examPop").hidden = !$("examPop").hidden; setStatus("examStatus", ""); };
+$("examBtn").onclick = toggleExam;
+$("noExamBtn").onclick = () => { window.scrollTo({ top: 0, behavior: "smooth" }); $("examPop").hidden = false; };
+$("examSave").onclick = async () => {
+  if (!$("examInput").value) return setStatus("examStatus", "Pick a date first.", true);
+  try { await api(`/api/classes/${cls.id}/exam`, { method: "PUT", json: { exam_date: $("examInput").value } });
+        $("examPop").hidden = true; await refreshClass(); if (tool === "today") loadToday(); }
+  catch (err) { setStatus("examStatus", err.message, true); }
+};
+$("examClear").onclick = async () => {
+  await api(`/api/classes/${cls.id}/exam`, { method: "PUT", json: { exam_date: null } });
+  $("examPop").hidden = true; await refreshClass(); if (tool === "today") loadToday();
+};
+
+// ---------- tools ----------
+function showTool(id) {
+  tool = id;
+  document.querySelectorAll(".tool").forEach((el) => (el.hidden = el.id !== `tool-${id || "overview"}`));
+  $("strip").hidden = !id;
+  $("strip").innerHTML = `<button data-t="">← Overview</button>` + TOOLS.map((t) =>
+    `<button data-t="${t.id}" class="${t.id === id ? "on" : ""}" style="${t.id === id ? `background:${t.color}` : ""}"><span class="dot" style="background:${t.color}"></span>${t.short}</button>`).join("");
+  if (id) {
+    const t = toolById[id];
+    const head = document.querySelector(`#tool-${id} .tool-head`);
+    if (head) head.innerHTML = `<span class="sticker" style="background:${t.color}">${icon(id, "#fff")}</span><h1>${t.name}</h1>`;
+  }
+  ({ today: loadToday, quiz: setupQuiz, review: loadReview, sheet: setupSheet, ask: loadSuggestions }[id] || renderOverview)();
+}
+$("strip").onclick = (e) => { const b = e.target.closest("button"); if (b) go(`#/class/${cls.id}${b.dataset.t ? "/" + b.dataset.t : ""}`); };
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-tool]"); if (b && cls) go(`#/class/${cls.id}/${b.dataset.tool}`); });
+
+async function renderOverview() {
+  if (tool) return;
+  const t = await api(`/api/classes/${cls.id}/today`);
+  const newLeft = t.new.filter((c) => !c.learned_today).length;
+  const btn = $("bannerBtn");
+  btn.hidden = false;
+  if (!cls.concepts) {
+    $("bannerTitle").textContent = "Upload your first lecture";
+    $("bannerSub").textContent = "Add materials on the left. Every lecture becomes concepts to learn, quiz and review.";
+    btn.hidden = true;
+  } else if (!newLeft && !t.due.length) {
+    $("bannerTitle").textContent = "You're all caught up";
+    $("bannerSub").textContent = "Nothing new or due today. A quiz on the whole class keeps things fresh.";
+    btn.textContent = "Quiz the whole class →"; btn.dataset.tool = "quiz";
+  } else {
+    btn.textContent = "Start today's session →"; btn.dataset.tool = "today";
+    $("bannerTitle").textContent = `${plural(newLeft, "new concept")} · ${plural(t.due.length, "review")}`;
+    $("bannerSub").textContent = `About ${newLeft * 8 + Math.ceil(t.due.length * 1.5)} minutes${t.exam ? `, ${plural(t.days_to_exam, "day")} until your exam` : ""}.`;
+  }
+  const badge = { today: newLeft + t.due.length ? `${newLeft + t.due.length} to do` : "", review: t.due.length ? `${t.due.length} due` : "" };
+  $("tiles").innerHTML = TOOLS.map((x) => `<button class="tile" data-tool="${x.id}" style="background:${x.color}">
+      ${badge[x.id] ? `<span class="badge">${badge[x.id]}</span>` : ""}
+      <span class="sticker">${icon(x.id, x.hex)}</span>
+      <span><b>${x.name}</b><small>${x.sub}</small></span></button>`).join("");
+}
+
+// =====================================================================
+// MATERIALS
+// =====================================================================
+const KIND = {
+  lecture: { label: "Lectures", color: "#e07a5f", help: "Drop PDFs or click. Lectures become concepts to study." },
+  textbook: { label: "Textbooks", color: "#3f9471", help: "Used for answers and similar problems. Up to 100 MB." },
+  notes: { label: "Other notes", color: "#d9982f", help: "Homework, study guides, your own notes. Also become concepts." },
+};
+single("kindPills", (v) => ($("kindHelp").textContent = KIND[v].help));
+
+async function loadDocs() {
+  docs = await api(`/api/classes/${cls.id}/documents`);
+  $("docCount").textContent = docs.length ? plural(docs.length, "file") : "";
+  $("docGroups").innerHTML = docs.length ? Object.entries(KIND).map(([kind, k]) => {
+    const list = docs.filter((d) => d.kind === kind);
+    return list.length ? `<div class="group"><div class="label">${k.label}</div>${list.map((d) => `<div class="doc">
+        <span class="doc-icon" style="background:${k.color}"></span>
+        <div class="main"><div class="name" title="${esc(d.name)}">${esc(d.name)}</div>
+          <div class="sub">${d.kind === "textbook" ? `${d.chunks} passages` : plural(d.concepts, "concept")}</div></div>
+        <button class="x" title="Remove" data-del="${d.id}">×</button></div>`).join("")}</div>` : "";
+  }).join("") : `<p class="muted" style="margin-top:14px">No materials yet.</p>`;
+}
+$("docGroups").onclick = async (e) => {
+  const b = e.target.closest("[data-del]"); if (!b) return;
+  await api(`/api/documents/${b.dataset.del}`, { method: "DELETE" }); await loadDocs(); await refreshClass();
+};
+
+async function upload(files) {
+  const kind = pick("kindPills");
+  for (const file of files) {
+    setStatus("uploadStatus", `Reading ${file.name}...`);
+    const form = new FormData(); form.append("file", file); form.append("kind", kind);
+    try {
+      const r = await api(`/api/classes/${cls.id}/documents`, { method: "POST", body: form });
+      setStatus("uploadStatus", `Added ${r.name}${r.kind === "textbook" ? "" : `: ${plural(r.concepts, "concept")}`}.`);
+    } catch (err) { setStatus("uploadStatus", err.message, true); }
+    await loadDocs();
+  }
+  await refreshClass();
+  if (tool) showTool(tool);
+}
+// Copy the list first: clearing the picker (so the same file can be chosen again) empties it.
+$("file").addEventListener("change", (e) => { const files = [...e.target.files]; e.target.value = ""; upload(files); });
+const drop = $("drop");
+drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); upload([...e.dataTransfer.files]); });
+
+$("deleteClass").onclick = async (e) => {
+  const b = e.currentTarget;
+  if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Click again to delete this class and everything in it"; return; }
+  await api(`/api/classes/${cls.id}`, { method: "DELETE" });
+  b.dataset.armed = ""; b.textContent = "Delete this class"; cls = null; go("#/");
+};
+
+// =====================================================================
+// TODAY
+// =====================================================================
+async function loadToday() {
+  const [t, plan] = await Promise.all([api(`/api/classes/${cls.id}/today`), api(`/api/classes/${cls.id}/plan`)]);
+  $("todayEmpty").hidden = cls.concepts > 0;
+  $("sessionCard").hidden = cls.concepts === 0;
+  const newLeft = t.new.filter((c) => !c.learned_today).length;
+  $("sessionTotal").textContent = newLeft + t.due.length;
+  $("sessionStats").innerHTML = `<span><b>${newLeft}</b> new to learn</span><span><b>${t.due.length}</b> to review</span><span><b>~${newLeft * 8 + Math.ceil(t.due.length * 1.5)}</b> min</span>`;
+  $("newList").innerHTML = t.new.length ? t.new.map((c) => `<div class="item">
+      <span class="tick ${c.started ? "done" : ""}">${c.started ? "✓" : ""}</span>
+      <div class="main"><div class="name">${esc(c.name)}</div><div class="sub">${esc(c.doc)}</div></div>
+      <button class="btn small ${c.started ? "" : "dark"}" data-lesson="${c.id}">${c.started ? "Revisit" : "Start lesson"}</button></div>`).join("")
+    : `<p class="muted">No new concepts today.</p>`;
+  $("reviewRow").innerHTML = t.due.length
+    ? `<button class="btn dark" id="dueQuiz">Review ${plural(t.due.length, "concept")} you're about to forget</button>`
+    : `<span class="muted">Nothing due for review today.</span>`;
+  if ($("dueQuiz")) $("dueQuiz").onclick = () => { go(`#/class/${cls.id}/quiz`); setTimeout(() => startQuiz("due"), 150); };
+  $("planCard").hidden = !plan.days.length;
+  $("noExamCard").hidden = !!plan.exam || !cls.concepts;
+  $("planTable").innerHTML = plan.days.map((d, i) => `<tr class="${i === 0 ? "today" : ""}">
+      <td class="d">${i === 0 ? "Today" : fmtDay(d.date)}</td>
+      <td><span class="tag" style="background:${d.kind === "learn" ? "var(--accent-soft);color:var(--accent)" : "#fbefd9;color:#9a6d1c"}">${d.kind}</span></td>
+      <td>${d.new.length ? d.new.map((c) => esc(c.name)).join(", ") : `<span class="muted">${d.kind === "review" ? "Review only" : "No new concepts"}</span>`}</td>
+      <td class="r">${plural(d.reviews, "review")}</td></tr>`).join("");
+}
+$("newList").onclick = (e) => { const b = e.target.closest("[data-lesson]"); if (b) openLesson(Number(b.dataset.lesson)); };
+
+async function openLesson(id) {
+  const card = $("lessonCard");
+  card.hidden = false; card.innerHTML = `<div class="status">Preparing your lesson...</div>`;
+  card.scrollIntoView({ behavior: "smooth", block: "start" });
+  try {
+    const L = await api(`/api/concepts/${id}/lesson`);
+    card.innerHTML = `<div class="label">Concept session · ${esc(L.concept.doc)}</div>
+      <h2 style="font-size:26px;margin-top:6px">${esc(L.concept.name)}</h2>
+      <div class="rich">${md(L.explanation)}</div>
+      ${L.examples.length ? `<div class="label" style="margin:16px 0 8px">Worked examples</div>` + L.examples.map((ex, i) => `
+        <div class="example"><div class="rich"><b>Example ${i + 1}.</b> ${md(ex.question)}</div>
+          <button class="btn small" data-toggle>Show solution</button><div class="solution rich" hidden>${md(ex.solution)}</div></div>`).join("") : ""}
+      ${L.practice.length ? `<details><summary>Try these from your materials</summary>${L.practice.map((p) => `
+        <div class="source"><b>${esc(p.doc)}${p.page ? ` · page ${p.page}` : ""}</b>${esc(p.text)}</div>`).join("")}</details>` : ""}
+      <details><summary>From your materials</summary>${sourcesHtml(L.sources)}</details>
+      <div class="row" style="margin-top:14px">${L.concept.started
+        ? `<span class="muted">✓ Learned. Next review ${fmtDay(L.concept.next_review)}.</span>`
+        : `<button class="btn dark" id="learnedBtn">I've got it</button><span class="muted">It'll come back right before you're likely to forget it.</span>`}</div>`;
+    card.querySelectorAll("[data-toggle]").forEach((b) => (b.onclick = () => {
+      const s = b.nextElementSibling; s.hidden = !s.hidden; b.textContent = s.hidden ? "Show solution" : "Hide solution"; }));
+    if ($("learnedBtn")) $("learnedBtn").onclick = async () => {
+      await api(`/api/concepts/${id}/learned`, { method: "POST" }); await refreshClass(); await loadToday(); openLesson(id); };
+    renderMath(card);
+  } catch (err) { card.innerHTML = `<div class="status error">${esc(err.message)}</div>`; }
+}
+
+// =====================================================================
+// ASK
+// =====================================================================
+single("askScope");
+async function loadSuggestions() {
+  const r = await api(`/api/classes/${cls.id}/review`);
+  const names = r.items.map((c) => c.name).filter((n) => n.length <= 40).slice(0, 3);
+  const ideas = names.length ? [`Explain ${names[0]} simply`, ...(names[1] ? [`What's the difference between ${names[0]} and ${names[1]}?`] : []),
+                                ...(names[2] ? [`Give me an example of ${names[2]}`] : [])] : [];
+  $("suggestions").innerHTML = ideas.length ? `<span class="label">Try</span>` + ideas.map((q) => `<button class="suggest">${esc(q)}</button>`).join("") : "";
+}
+$("suggestions").onclick = (e) => { const b = e.target.closest(".suggest"); if (b) { $("question").value = b.textContent; $("askForm").requestSubmit(); } };
+$("askForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const question = $("question").value.trim(); if (!question) return;
+  const scope = pick("askScope");
+  $("askBtn").disabled = true; setStatus("askStatus", "Looking through your materials..."); $("answerCard").hidden = true;
+  try {
+    const r = await api(`/api/classes/${cls.id}/ask`, { json: { question, kinds: scope ? scope.split(",") : null } });
+    setStatus("askStatus", "");
+    $("answer").innerHTML = md(r.answer); $("answerSources").innerHTML = sourcesHtml(r.sources);
+    $("answerCard").hidden = false; renderMath($("answer"));
+  } catch (err) { setStatus("askStatus", err.message, true); }
+  finally { $("askBtn").disabled = false; }
+};
+$("askSimilar").onclick = () => { $("practiceText").value = $("question").value; go(`#/class/${cls.id}/practice`); setTimeout(findSimilar, 150); };
+
+// =====================================================================
+// QUIZ
+// =====================================================================
+const docToggles = (id, filter = () => true) => {
+  const list = docs.filter(filter);
+  $(id).innerHTML = list.length ? list.map((d) => `<button class="toggle" data-id="${d.id}">${esc(d.name)}</button>`).join("") : `<span class="muted">No materials yet.</span>`;
+};
+single("quizMode", (v) => ($("quizDocs").hidden = v !== "docs"));
+single("quizN");
+function setupQuiz() { docToggles("quizDocs", (d) => d.kind !== "textbook"); $("quizDocs").hidden = pick("quizMode") !== "docs"; }
+$("quizStart").onclick = () => startQuiz(pick("quizMode"));
+$("reviewQuizBtn").onclick = () => { go(`#/class/${cls.id}/quiz`); setTimeout(() => startQuiz("due"), 150); };
+
+async function startQuiz(mode) {
+  const doc_ids = mode === "docs" ? toggledIds("quizDocs") : [];
+  if (mode === "docs" && !doc_ids.length) return setStatus("quizStatus", "Pick at least one lecture.", true);
+  setStatus("quizStatus", "Writing your questions..."); $("quizStart").disabled = true; $("quizCard").hidden = true;
+  try {
+    const r = await api(`/api/classes/${cls.id}/quiz`, { json: { mode, doc_ids, n: Number(pick("quizN")) } });
+    if (!r.questions.length) return setStatus("quizStatus", r.message || "No questions could be made.", true);
+    setStatus("quizStatus", ""); quiz = { questions: r.questions, i: 0, results: [] }; renderQuestion();
+  } catch (err) { setStatus("quizStatus", err.message, true); }
+  finally { $("quizStart").disabled = false; }
+}
+function renderQuestion() {
+  const q = quiz.questions[quiz.i], card = $("quizCard");
+  card.hidden = false;
+  card.innerHTML = `<div class="row" style="justify-content:space-between"><span class="label">${esc(q.concept_name)}</span><span class="label">${quiz.i + 1} / ${quiz.questions.length}</span></div>
+    <div class="progress"><span style="width:${(quiz.i / quiz.questions.length) * 100}%"></span></div>
+    <div class="rich" style="font-size:18px">${md(q.question)}</div>
+    <div class="options">${q.options.map((o, k) => `<button class="option" data-k="${k}">${inlineMd(o)}</button>`).join("")}</div>
+    <div id="feedback"></div>`;
+  renderMath(card);
+  card.querySelectorAll(".option").forEach((b) => (b.onclick = () => answer(Number(b.dataset.k))));
+  card.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function answer(k) {
+  const q = quiz.questions[quiz.i], right = k === q.answer;
+  $("quizCard").querySelectorAll(".option").forEach((b, j) => { b.disabled = true; if (j === q.answer) b.classList.add("right"); else if (j === k) b.classList.add("wrong"); });
+  const src = q.source ? `<div class="source"><b>${esc(q.source.doc)}${q.source.page ? ` · page ${q.source.page}` : ""}</b>${esc(q.source.text)}</div>` : "";
+  $("feedback").innerHTML = `<div class="rich"><p><b>${right ? "Correct." : "Not quite."}</b></p>${md(q.explanation)}</div>
+    <details><summary>From your materials</summary>${src}</details>
+    <div class="row" style="margin-top:12px">${right
+      ? `<button class="btn dark" data-r="got">I knew it</button><button class="btn" data-r="unsure">I guessed</button>`
+      : `<button class="btn dark" data-r="missed">Next</button><span class="muted">This one will come back soon.</span>`}</div>`;
+  renderMath($("feedback"));
+  $("feedback").querySelectorAll("[data-r]").forEach((b) => (b.onclick = async () => {
+    b.disabled = true;
+    await api(`/api/concepts/${q.concept_id}/review`, { json: { result: b.dataset.r } });
+    quiz.results.push({ name: q.concept_name, result: b.dataset.r }); quiz.i += 1;
+    quiz.i < quiz.questions.length ? renderQuestion() : finishQuiz();
+  }));
+}
+function finishQuiz() {
+  const label = { got: ["Knew it", "#e3f2ea", "#2f7556"], unsure: ["Guessed", "#fbefd9", "#9a6d1c"], missed: ["Missed", "#f8e4dc", "#c4573a"] };
+  const right = quiz.results.filter((r) => r.result !== "missed").length;
+  $("quizCard").innerHTML = `<div class="label">Quiz complete</div>
+    <div class="row" style="align-items:baseline;gap:10px;margin:6px 0 10px"><span class="big">${right}/${quiz.results.length}</span><span class="muted">correct</span></div>
+    ${quiz.results.map((r) => `<div class="item"><span class="tick ${r.result === "missed" ? "" : "done"}">${r.result === "missed" ? "" : "✓"}</span>
+      <div class="main"><div class="name">${esc(r.name)}</div></div>
+      <span class="tag" style="background:${label[r.result][1]};color:${label[r.result][2]}">${label[r.result][0]}</span></div>`).join("")}
+    <p class="muted" style="margin-top:12px">Your schedule is updated: missed concepts come back sooner, ones you knew come back later.</p>
+    <div class="row"><button class="btn dark" id="againBtn">Another quiz</button><button class="btn" data-tool="review">See what to review</button></div>`;
+  $("againBtn").onclick = () => { $("quizCard").hidden = true; window.scrollTo({ top: 0, behavior: "smooth" }); };
+  refreshClass();
+}
+
+// =====================================================================
+// REVIEW
+// =====================================================================
+async function loadReview() {
+  const r = await api(`/api/classes/${cls.id}/review`);
+  $("reviewStats").innerHTML = `<span><b>${r.due}</b> due now</span><span><b>${r.studied}</b> studied</span><span><b>${r.not_started}</b> not started</span>`;
+  const weak = r.exam ? r.items.filter((c) => c.started && c.recall_on_exam < 0.9).length : 0;
+  $("reviewHelp").innerHTML = r.exam
+    ? `Exam on ${fmtDay(r.exam, { month: "long", day: "numeric" })}. <b>${weak}</b> studied concept${weak === 1 ? "" : "s"} would be under 90% recall on exam day if you stopped reviewing now.`
+    : "Sorted by how close you are to forgetting each concept. Add an exam date to see predicted recall on exam day.";
+  $("reviewQuizBtn").disabled = r.studied === 0;
+  $("reviewList").innerHTML = r.items.length ? r.items.map((c) => {
+    const level = c.recall == null ? "" : c.recall < 0.85 ? "low" : c.recall < 0.92 ? "mid" : "";
+    return `<div class="item"><div class="main"><div class="name">${esc(c.name)}</div>
+        <div class="sub">${esc(c.doc)} · ${esc(c.status)}${c.started && !c.due ? ` · next review ${fmtDay(c.next_review)}` : ""}</div></div>
+      ${c.started ? `<div class="bar"><span class="${level}" style="width:${c.recall * 100}%"></span></div><span class="pct">${pct(c.recall)}</span>`
+                  : `<button class="btn small" data-learn="${c.id}">Learn</button>`}</div>`;
+  }).join("") : `<p class="muted">No concepts yet. Upload a lecture in Materials.</p>`;
+}
+$("reviewList").onclick = (e) => {
+  const b = e.target.closest("[data-learn]");
+  if (b) { go(`#/class/${cls.id}/today`); setTimeout(() => openLesson(Number(b.dataset.learn)), 200); }
+};
+
+// =====================================================================
+// CHEAT SHEET
+// =====================================================================
+single("sheetMode", (v) => ($("sheetDocs").hidden = v !== "docs"));
+function setupSheet() { docToggles("sheetDocs"); $("sheetDocs").hidden = pick("sheetMode") !== "docs"; }
+$("sheetBtn").onclick = async () => {
+  const mode = pick("sheetMode");
+  const doc_ids = mode === "docs" ? toggledIds("sheetDocs") : [];
+  if (mode === "docs" && !doc_ids.length) return setStatus("sheetStatus", "Pick at least one file.", true);
+  const topics = $("sheetTopics").value.split(/[\n,]/).map((t) => t.trim()).filter(Boolean);
+  setStatus("sheetStatus", "Building your cheat sheet..."); $("sheetBtn").disabled = true;
+  try {
+    const r = await api(`/api/classes/${cls.id}/cheatsheet`, { json: { doc_ids, topics } });
+    setStatus("sheetStatus", "");
+    $("sheetBody").innerHTML = `<h2 style="font:600 26px var(--serif);margin:0 0 6px">${esc(r.title)}</h2>` + md(r.markdown);
+    $("sheetSources").innerHTML = sourcesHtml(r.sources); $("sheetCard").hidden = false; renderMath($("sheetBody"));
+  } catch (err) { setStatus("sheetStatus", err.message, true); }
+  finally { $("sheetBtn").disabled = false; }
+};
+
+// =====================================================================
+// SIMILAR PROBLEMS
+// =====================================================================
+async function findSimilar() {
+  const text = $("practiceText").value.trim(); if (!text) return;
+  const kinds = [...document.querySelectorAll("#tool-practice .toggle.on[data-kind]")].map((b) => b.dataset.kind);
+  if (!kinds.length) return setStatus("practiceStatus", "Pick at least one place to look.", true);
+  setStatus("practiceStatus", "Searching...");
+  const r = await api(`/api/classes/${cls.id}/similar`, { json: { text, kinds, exercises_only: $("practiceOnly").classList.contains("on") } });
+  setStatus("practiceStatus", r.length ? "" : "Nothing similar found. Try turning off “Practice problems only”, or upload your textbook.");
+  $("practiceCard").hidden = !r.length;
+  $("practiceList").innerHTML = r.map((p) => `<div class="source"><b>${esc(p.doc)}${p.page ? ` · page ${p.page}` : ""} · ${pct(p.score)} match</b>${esc(p.text)}</div>`).join("");
+}
+$("practiceBtn").onclick = findSimilar;
+
+route();
+</script>
+</body>
+</html>
